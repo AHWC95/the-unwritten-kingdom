@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),scene=$('#scene'),canvas=$('#actors'),ctx=canvas.getContext('2d'),dialogue=$('#dialogue'),speaker=$('#speaker'),verbs=$('#verbs'),items=$('#items'),tip=$('#tip'),status=$('#status');
 const SW=1672,SH=941,bg=$('.background');
-const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
+const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
 const objects={
  bed:{name:'Bed',box:[25,470,610,310],stand:[650,820]},
  pillow:{name:'Pillow',box:[75,500,240,115],stand:[470,760]},
@@ -21,8 +21,7 @@ const name=id=>pretty[id]||id;
 function syncRoom(){
  scene.classList.toggle('wardrobe-open',S.wardrobe);
  scene.classList.toggle('door-open',S.doorOpen);
- $('#door-state').style.display=(S.doorOpen||S.doorCleared)?'block':'none';
- $('#door-state').src=S.doorOpen?'states/door-open.svg':'states/door-cleared.svg';
+ $('#door-state').style.display='none';
  $('#wardrobe-state').style.display=S.wardrobe?'block':'none';
  $('#drawer-state').style.display=S.drawer?'block':'none';
  $('#window-state').style.display=S.window?'block':'none';
@@ -76,9 +75,28 @@ if(v==='Use'){
 if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the wardrobe. It is much heavier than it looks.');else if(id==='door'&&!S.doorCleared)say('The door will not budge. The tendrils tighten as Tobin pulls.');else say('Tobin gives the '+objects[id].name.toLowerCase()+' a good shove. No obvious result.');return}
 }
 addHotspots();inventory();setVerb('Look');syncRoom();
-const atlas=new Image();let spriteReady=false;atlas.onload=()=>{spriteReady=true;status.textContent='Click the floor to walk. Explore the room and try the commands.'};atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
-function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame+=dt/150}}
-ctx.clearRect(0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas,col*384,row*256,384,256,S.x-157.5,S.y-390,315,390)}requestAnimationFrame(draw)}
+const atlas=new Image();let spriteReady=false,frameBounds=[],spriteScale=1;
+atlas.onload=()=>{
+ spriteReady=true;
+ // Measure the visible pixels in every cell so transparent padding cannot make
+ // Tobin appear to jump as the animation changes frames.
+ const probe=document.createElement('canvas');probe.width=384;probe.height=256;
+ const pctx=probe.getContext('2d',{willReadFrequently:true});
+ let maxW=0,maxH=0;
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  pctx.clearRect(0,0,384,256);pctx.drawImage(atlas,col*384,row*256,384,256,0,0,384,256);
+  const px=pctx.getImageData(0,0,384,256).data;let minX=384,minY=256,maxX=-1,maxY=-1;
+  for(let y=0;y<256;y++)for(let x=0;x<384;x++)if(px[(y*384+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+  const b=maxX<0?{x:0,y:0,w:384,h:256}:{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
+  frameBounds.push(b);maxW=Math.max(maxW,b.w);maxH=Math.max(maxH,b.h);
+ }
+ spriteScale=390/maxH;
+ status.textContent='Click the floor to walk. Explore the room and try the commands.';
+};atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
+function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame=S.walkClock/105}}
+ctx.clearRect(0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
+ const dw=b.w*spriteScale,dh=b.h*spriteScale;
+ ctx.drawImage(atlas,col*384+b.x,row*256+b.y,b.w,b.h,S.x-dw/2,S.y-dh,dw,dh)}requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 $('#hotspot-layer').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>660)move(Math.max(70,Math.min(1600,x)),Math.max(680,Math.min(900,y)),null)});
 setTimeout(()=>{if(!S.started){S.started=true;say('CRASH! A voice bellows from downstairs: “TOBIN! GET DOWN HERE! THE HOUSE IS DISAPPEARING!” Tobin opens one eye. “Well, that’s probably not good.”')}},700);
