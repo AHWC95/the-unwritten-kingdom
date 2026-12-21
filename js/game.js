@@ -3,17 +3,17 @@ const $=s=>document.querySelector(s),scene=$('#scene'),canvas=$('#actors'),ctx=c
 const SW=1672,SH=941,bg=$('.background');
 const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
 const objects={
- bed:{name:'Bed',box:[90,430,660,400],stand:[650,820]},
- pillow:{name:'Pillow',box:[130,335,260,160],stand:[470,760]},
- bedside:{name:'Bedside table',box:[0,550,220,290],stand:[220,820]},
- window:{name:'Window',box:[90,75,350,365],stand:[390,650]},
- portrait:{name:'Family portrait',box:[475,120,230,230],stand:[650,650]},
- desk:{name:'Writing desk',box:[590,330,420,365],stand:[900,790]},
- shelf:{name:'Bookshelf',box:[720,155,310,185],stand:[1000,670]},
- wardrobe:{name:'Wardrobe',box:[1020,100,365,600],stand:[1320,810]},
- door:{name:'Bedroom door',box:[1380,65,290,680],stand:[1460,820]},
- candle:{name:'Candle',box:[20,240,75,190],stand:[220,670]},
- dragon:{name:'Ceramic dragon',box:[835,145,155,175],stand:[1050,680]}
+ bed:{name:'Bed',box:[25,470,610,310],stand:[650,820]},
+ pillow:{name:'Pillow',box:[75,500,240,115],stand:[470,760]},
+ bedside:{name:'Bedside table',box:[480,545,160,185],stand:[650,820]},
+ window:{name:'Window',box:[155,120,345,310],stand:[390,650]},
+ portrait:{name:'Family portrait',box:[525,140,205,250],stand:[650,650]},
+ desk:{name:'Writing desk',box:[650,385,380,340],stand:[900,790]},
+ shelf:{name:'Bookshelf',box:[750,140,290,150],stand:[1000,670]},
+ wardrobe:{name:'Wardrobe',box:[1035,165,350,500],stand:[1320,810]},
+ door:{name:'Bedroom door',box:[1395,135,255,555],stand:[1460,820]},
+ candle:{name:'Candle',box:[525,420,75,115],stand:[650,670]},
+ dragon:{name:'Ceramic dragon',box:[940,135,100,130],stand:[1050,680]}
 };
 const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
@@ -21,7 +21,7 @@ const name=id=>pretty[id]||id;
 function syncRoom(){
  scene.classList.toggle('wardrobe-open',S.wardrobe);
  scene.classList.toggle('door-open',S.doorOpen);
- $('#door-state').style.display=S.doorOpen?'block':(S.doorCleared?'none':'block');
+ $('#door-state').style.display=(S.doorOpen||S.doorCleared)?'block':'none';
  $('#door-state').src=S.doorOpen?'states/door-open.svg':'states/door-cleared.svg';
  $('#wardrobe-state').style.display=S.wardrobe?'block':'none';
  $('#drawer-state').style.display=S.drawer?'block':'none';
