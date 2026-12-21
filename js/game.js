@@ -17,7 +17,7 @@ const objects={
 };
 const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
-const name=id=>pretty[id]||id;\nconst ROOM_CLOSED='states/idle-wardrobe-closed.png',WARDROBE_OPEN='states/wardrobe-open.png';\nfunction syncRoom(){bg.src=S.wardrobe?WARDROBE_OPEN:ROOM_CLOSED;scene.classList.toggle('door-open',S.doorOpen);}
+const name=id=>pretty[id]||id;\nconst ROOM_CLOSED='states/idle-room.png',WARDROBE_OPEN='states/wardrobe-open.png';\nfunction syncRoom(){bg.src=S.wardrobe?WARDROBE_OPEN:ROOM_CLOSED;scene.classList.toggle('door-open',S.doorOpen);}
 function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
 ['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
 function inventory(){items.replaceChildren();if(!S.inventory.length){const e=document.createElement('span');e.className='empty';e.textContent='Your pockets are empty.';items.append(e);return}S.inventory.forEach(id=>{const b=document.createElement('button');b.className='item'+(S.selected===id?' selected':'');b.textContent=name(id);b.addEventListener('click',()=>{S.selected=S.selected===id?null:id;inventory();setVerb('Use')});items.append(b)})}
@@ -68,7 +68,7 @@ if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the war
 }
 addHotspots();inventory();setVerb('Look');syncRoom();
 const atlas=new Image();let spriteReady=false;atlas.onload=()=>{spriteReady=true;status.textContent='Click the floor to walk. Explore the room and try the commands.'};atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
-function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.24;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame+=dt/150}}
+function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame+=dt/150}}
 ctx.clearRect(0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas,col*384,row*256,384,256,S.x-105,S.y-260,210,260)}requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 $('#hotspot-layer').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>660)move(Math.max(70,Math.min(1600,x)),Math.max(680,Math.min(900,y)),null)});
