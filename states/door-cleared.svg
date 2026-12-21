@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941"><path d="M1410 150H1640V680H1410Z" fill="none"/><path d="M1435 675V290Q1435 180 1525 180Q1615 180 1615 290V675Z" fill="#6e371f" stroke="#c18a4c" stroke-width="12"/><path d="M1470 245V635M1580 245V635" stroke="#d18d4a" stroke-width="8"/><path d="M1445 310Q1510 270 1600 320M1445 470Q1510 425 1600 470M1445 600Q1510 555 1600 600" fill="none" stroke="#4a241a" stroke-width="9"/><circle cx="1580" cy="460" r="12" fill="#d8b46c"/><rect x="1585" y="440" width="18" height="42" rx="5" fill="#29232a" stroke="#d4b16b" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+<!-- Opaque replacement of the vine-covered door: this layer is only shown after the vines are cut. -->
+<rect x="1390" y="130" width="270" height="565" fill="#493252"/>
+<rect x="1410" y="150" width="230" height="530" rx="105" fill="#28202a" stroke="#9c7a83" stroke-width="20"/>
+<path d="M1435 675V290Q1435 180 1525 180Q1615 180 1615 290V675Z" fill="#6e371f" stroke="#c18a4c" stroke-width="12"/>
+<path d="M1470 245V635M1580 245V635" stroke="#d18d4a" stroke-width="8"/>
+<path d="M1445 310Q1510 270 1600 320M1445 470Q1510 425 1600 470M1445 600Q1510 555 1600 600" fill="none" stroke="#4a241a" stroke-width="9"/>
+<circle cx="1580" cy="460" r="12" fill="#d8b46c"/><rect x="1585" y="440" width="18" height="42" rx="5" fill="#29232a" stroke="#d4b16b" stroke-width="4"/>
+</svg>
