@@ -26,3 +26,10 @@ The wardrobe and window can also be opened and closed. Hotspots are intentionall
 
 ## Art pipeline note
 The main bedroom is a single background plate. The alternate generated state pictures currently remain reference plates rather than perfectly registered transparent object layers. The game logic tracks open/closed states; creating pixel-aligned transparent wardrobe, drawer, window, candle and door layers is the next art-integration task. The ornate metal interface frame remains separate from the bedroom background.
+
+
+## Latest first-room polish
+- Starts from the idle bedroom state; wardrobe is closed at launch and uses the open-state plate when opened.
+- Tobin is rendered larger with a slower, smoother movement step.
+- Three separate candle flame overlays are animated independently.
+- The curtain sway effect has been removed; waterfall shimmer only appears when the door is opened.
