@@ -17,7 +17,9 @@ const objects={
 };
 const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
-const name=id=>pretty[id]||id;\nconst ROOM_CLOSED='states/idle-room.png',WARDROBE_OPEN='states/wardrobe-open.png';\nfunction syncRoom(){bg.src=S.wardrobe?WARDROBE_OPEN:ROOM_CLOSED;scene.classList.toggle('door-open',S.doorOpen);}
+const name=id=>pretty[id]||id;
+const ROOM_CLOSED='states/idle-room.png',WARDROBE_OPEN='states/wardrobe-open.png';
+function syncRoom(){bg.src=S.wardrobe?WARDROBE_OPEN:ROOM_CLOSED;scene.classList.toggle('door-open',S.doorOpen);}
 function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
 ['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
 function inventory(){items.replaceChildren();if(!S.inventory.length){const e=document.createElement('span');e.className='empty';e.textContent='Your pockets are empty.';items.append(e);return}S.inventory.forEach(id=>{const b=document.createElement('button');b.className='item'+(S.selected===id?' selected':'');b.textContent=name(id);b.addEventListener('click',()=>{S.selected=S.selected===id?null:id;inventory();setVerb('Use')});items.append(b)})}
