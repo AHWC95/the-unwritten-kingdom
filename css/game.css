@@ -9,3 +9,8 @@
 .scene.door-open .water-shimmer{display:block}
 @keyframes flame-flicker{0%{transform:scale(.88,1) rotate(-3deg);opacity:.82}50%{transform:scale(1.05,.94) rotate(2deg);opacity:1}100%{transform:scale(.95,1.08) rotate(-1deg);opacity:.9}}
 @keyframes water-flow{from{background-position:100% 0}to{background-position:-120% 0}}
+
+/* Full-frame illustrated object layers share the bedroom's 1672×941 coordinate space. */
+.state-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;display:none;image-rendering:pixelated}
+#actors{z-index:2}.scene .flame{z-index:3}.scene #hotspot-layer{z-index:4}
+.flame-bedside{left:33%;top:46.2%;width:1.2%;height:4.2%}.flame-desk-left,.flame-desk-right{display:none}
