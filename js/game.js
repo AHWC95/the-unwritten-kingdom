@@ -19,11 +19,13 @@ const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
 const name=id=>pretty[id]||id;
 function syncRoom(){
- // Use the complete bedroom plate. The files in states/ are cropped reference plates,
- // not registered full-room backgrounds, so they must never replace the scene image.
- bg.src='backgrounds/bedroom-main.png';
  scene.classList.toggle('wardrobe-open',S.wardrobe);
  scene.classList.toggle('door-open',S.doorOpen);
+ $('#door-state').style.display=S.doorOpen?'block':(S.doorCleared?'none':'block');
+ $('#door-state').src=S.doorOpen?'states/door-open.svg':'states/door-cleared.svg';
+ $('#wardrobe-state').style.display=S.wardrobe?'block':'none';
+ $('#drawer-state').style.display=S.drawer?'block':'none';
+ $('#window-state').style.display=S.window?'block':'none';
 }
 function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
 ['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
@@ -53,21 +55,21 @@ if(v==='Pick Up'){
 }
 if(v==='Open'){
  if(id==='wardrobe'){if(S.wardrobe)say('The wardrobe is already open.');else{S.wardrobe=true;syncRoom();say('The wardrobe creaks open. A moth flies out with the confidence of a landlord.')}return}
- if(id==='window'){S.window=true;say('Tobin pushes the window open. A cold breeze sweeps through the room.');return}
+ if(id==='window'){S.window=true;syncRoom();say('Tobin pushes the window open. A cold breeze sweeps through the room.');return}
  if(id==='desk'){say(S.drawer?'The drawer is already open.':'The drawer is locked. The keyhole is tiny. Perhaps something thin might turn it.');return}
  if(id==='door'){if(!S.doorCleared){say('Tobin pulls at the door. The magical tendrils hold it firmly shut.');}else if(!S.doorOpen){S.doorOpen=true;syncRoom();say('The door swings open. Beyond it, the staircase has become a waterfall. “Oh, come on.”')}else say('The door is already open. The waterfall continues to waterfall.');return}
  say('Tobin gives it a try. It does not open.');return
 }
 if(v==='Close'){
  if(id==='wardrobe'&&S.wardrobe){S.wardrobe=false;syncRoom();say('The wardrobe doors creak shut.');}
- else if(id==='window'&&S.window){S.window=false;say('Tobin closes the window. The breeze subsides.');}
+ else if(id==='window'&&S.window){S.window=false;syncRoom();say('Tobin closes the window. The breeze subsides.');}
  else if(id==='door'&&S.doorOpen){S.doorOpen=false;syncRoom();say('Tobin closes the door. The waterfall is now someone else’s problem.');}
  else say('There is nothing open to close.');return
 }
 if(v==='Use'){
  if(!S.selected){say('Choose an item in your inventory first.');return}
- if(S.selected==='hairpin'&&id==='desk'&&!S.drawer){S.drawer=true;S.inventory=S.inventory.filter(x=>x!=='hairpin');S.selected=null;inventory();say('CLICK! The hairpin turns in the lock. The desk drawer slides open. Tobin looks absurdly pleased with himself.');return}
- if(S.selected==='scissors'&&id==='door'&&!S.doorCleared){S.doorCleared=true;S.inventory=S.inventory.filter(x=>x!=='scissors');S.selected=null;inventory();scene.classList.add('vines-cut');say('SNIP! The scissors slice through the magical tendrils. They recoil, shrivel and drop away. The door is free!');return}
+ if(S.selected==='hairpin'&&id==='desk'&&!S.drawer){S.drawer=true;S.inventory=S.inventory.filter(x=>x!=='hairpin');S.selected=null;inventory();syncRoom();say('CLICK! The hairpin turns in the lock. The desk drawer slides open. Tobin looks absurdly pleased with himself.');return}
+ if(S.selected==='scissors'&&id==='door'&&!S.doorCleared){S.doorCleared=true;S.inventory=S.inventory.filter(x=>x!=='scissors');S.selected=null;inventory();syncRoom();scene.classList.add('vines-cut');say('SNIP! The scissors slice through the magical tendrils. They recoil, shrivel and drop away. The door is free!');return}
  if(S.selected==='hairpin'&&id==='wardrobe'){say('Tobin tries the hairpin in the wardrobe lock. It is not locked. It is simply stubborn.');return}
  say('Tobin tries '+name(S.selected).toLowerCase()+' on the '+objects[id].name.toLowerCase()+'. Nothing useful happens.');return
 }
