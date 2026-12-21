@@ -1,24 +1,76 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),canvas=$('#actors'),ctx=canvas.getContext('2d'),dialogue=$('#dialogue'),speaker=$('#speaker'),verbs=$('#verbs'),items=$('#items'),tip=$('#tip'),status=$('#status'),W=1672,H=941;
-const state={verb:'Look',selected:null,inventory:[],x:835,y:850,walking:false,dest:null,frame:0,last:0,drawer:true,wardrobe:true,window:false,gotPin:false,gotScissors:false};
-const room={bed:{name:'Bed',rect:[75,440,730,390],walk:[680,820]},bedside:{name:'Bedside table',rect:[0,560,230,260],walk:[200,830]},window:{name:'Window',rect:[75,80,455,420],walk:[390,700]},portrait:{name:'Family portrait',rect:[485,135,240,280],walk:[660,700]},desk:{name:'Writing desk',rect:[600,390,435,310],walk:[900,810]},shelf:{name:'Bookshelf',rect:[720,175,330,210],walk:[990,690]},wardrobe:{name:'Wardrobe',rect:[1035,160,370,550],walk:[1320,820]},door:{name:'Bedroom door',rect:[1395,95,277,650],walk:[1500,825]},candle:{name:'Candle',rect:[965,315,80,145],walk:[1000,720]},dragon:{name:'Ceramic dragon',rect:[870,170,130,150],walk:[1060,700]}};
-const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who},labels={hairpin:'Bent hairpin',scissors:'Small scissors'},label=id=>labels[id]||id;
-function setVerb(v){state.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(state.selected?'Using '+label(state.selected)+' — click a target.':'Select an inventory item, then click a target.'):'Choose '+v.toLowerCase()+', then click an object.'}
-['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.onclick=()=>setVerb(v);verbs.append(b)});setVerb('Look');
-function renderInventory(){items.replaceChildren();if(!state.inventory.length){const e=document.createElement('span');e.className='empty';e.textContent='Your pockets are empty.';items.append(e);return}state.inventory.forEach(id=>{const b=document.createElement('button');b.className='item'+(state.selected===id?' selected':'');b.textContent=label(id);b.onclick=()=>{state.selected=state.selected===id?null:id;renderInventory();tip.textContent=state.selected?'Selected '+label(id)+'. Choose USE and a target.':'Item put away.'};items.append(b)})}
-Object.entries(room).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);const [x,y,w,h]=o.rect;b.style.left=x/W*100+'%';b.style.top=y/H*100+'%';b.style.width=w/W*100+'%';b.style.height=h/H*100+'%';b.onclick=()=>moveTo(o.walk[0],o.walk[1],()=>act(id));$('#hotspot-layer').append(b)});
-function moveTo(x,y,done){state.dest={x,y,done};state.walking=true}
-function act(id){const n=room[id].name,v=state.verb;
-if(v==='Look'){const d={bed:'A comfortable bed. There may be something useful beneath the pillow.',bedside:'A sturdy bedside table. The lower drawer is slightly ajar.',window:state.window?'The window is open. A cold breeze is blowing in.':'A tall window overlooking the village. The curtains are caught in a peculiar breeze.',portrait:'The Thistlewick family portrait. A formidable collection of spellcasters. Tobin looks distinctly less magical than the rest.',desk:state.drawer?'The desk drawer is open. There is a small pair of scissors inside.':'A writing desk. The top drawer is locked. How inconvenient.',shelf:'Books, a candle and a little green dragon ornament. It looks smug.',wardrobe:state.wardrobe?'The wardrobe stands open. A great many green clothes hang inside.':'A large wooden wardrobe. It looks rather heavy.',door:'The bedroom door stands open. Beyond it, the staircase has become a waterfall.',candle:'A candle burns merrily. It seems remarkably unbothered by the strange goings-on.',dragon:'A ceramic dragon. It has a tiny, rather superior expression.'};say(d[id])}
-else if(v==='Talk')say(id==='door'?'“Would you mind stopping that?” Tobin asks the waterfall. It continues enthusiastically.':id==='dragon'?'“Any advice?” Tobin asks the ceramic dragon. It offers none.':'Tobin talks to the '+n.toLowerCase()+'. It is not a particularly productive conversation.');
-else if(v==='Pick Up'){if((id==='bed'||id==='bedside')&&!state.gotPin){state.gotPin=true;state.inventory.push('hairpin');renderInventory();say('Tobin finds a bent hairpin tucked beside the pillow. Not exactly a legendary artefact, but it will do.')}else if(id==='desk'&&state.drawer&&!state.gotScissors){state.gotScissors=true;state.inventory.push('scissors');renderInventory();say('Tobin picks up a small pair of scissors. A little rusty, but serviceable.')}else say('Tobin considers taking that, then thinks better of it.')}
-else if(v==='Open'){if(id==='wardrobe'){state.wardrobe=true;say('Tobin opens the wardrobe. A faint smell of mothballs and old magic drifts out.')}else if(id==='window'){state.window=true;say('Tobin pushes the window open. A cold breeze sweeps through the room.')}else if(id==='desk')say(state.drawer?'The drawer is already open.':'The drawer is locked. Perhaps a thin piece of metal might help.');else if(id==='door')say('The door is already open. The waterfall is still very much there.');else say('There is nothing here that opens.')}
-else if(v==='Close'){if(id==='window'&&state.window){state.window=false;say('Tobin closes the window. The breeze stops.')}else if(id==='wardrobe'&&state.wardrobe){state.wardrobe=false;say('The wardrobe doors creak shut.')}else if(id==='door')say('Tobin considers closing the door, but the waterfall seems determined to come indoors.');else say('There is nothing open to close.')}
-else if(v==='Use'){if(!state.selected){say('Choose an inventory item first.');return}if(id==='desk'&&state.selected==='hairpin'&&!state.drawer){state.drawer=true;state.inventory=state.inventory.filter(i=>i!=='hairpin');state.selected=null;renderInventory();say('CLICK! The hairpin turns in the lock. The desk drawer slides open. Tobin looks rather pleased with himself.')}else say('Tobin tries using that here. Nothing useful happens.')}
-else if(v==='Push'||v==='Pull')say(id==='wardrobe'?'Tobin strains against the wardrobe. It is much heavier than it looks.':'Tobin gives the '+n.toLowerCase()+' a go. Nothing particularly interesting happens.')}
-const atlas=new Image();atlas.src='assets/characters/tobin-sprites.png';let loaded=false;atlas.onload=()=>{loaded=true;status.textContent='Tobin is ready. Click the floor to walk.'};atlas.onerror=()=>{status.textContent='Could not load Tobin sprite sheet — check assets/characters/tobin-sprites.png'};
-function paint(now){const dt=Math.min(40,now-(state.last||now));state.last=now;if(state.walking&&state.dest){const dx=state.dest.x-state.x,dy=state.dest.y-state.y,d=Math.hypot(dx,dy),step=dt*.22;if(d<step+2){state.x=state.dest.x;state.y=state.dest.y;state.walking=false;const fn=state.dest.done;state.dest=null;fn&&fn()}else{state.x+=dx/d*step;state.y+=dy/d*step;state.frame+=dt/110}}ctx.clearRect(0,0,W,H);if(loaded){const col=state.walking?Math.floor(state.frame)%4:0;let row=0;if(state.dest){const dx=state.dest.x-state.x,dy=state.dest.y-state.y;if(Math.abs(dx)>Math.abs(dy))row=dx<0?1:2;else row=dy<0?3:0}ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas,col*384,row*256,384,256,state.x-54,state.y-162,108,162)}requestAnimationFrame(paint)}
-requestAnimationFrame(paint);
-$('#hotspot-layer').addEventListener('click',e=>{if(e.target.classList.contains('hotspot'))return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(y>700)moveTo(Math.max(80,Math.min(1600,x)),Math.max(740,Math.min(900,y)),()=>say('Tobin looks around. Nothing particularly useful over here.'))});
-renderInventory();setTimeout(()=>say('CRASH! A voice bellows from downstairs: “TOBIN! GET DOWN HERE! THE HOUSE IS DISAPPEARING!” Tobin opens one eye. “Well, that’s probably not good.”'),1600);
+const $=s=>document.querySelector(s),scene=$('#scene'),canvas=$('#actors'),ctx=canvas.getContext('2d'),dialogue=$('#dialogue'),speaker=$('#speaker'),verbs=$('#verbs'),items=$('#items'),tip=$('#tip'),status=$('#status');
+const SW=1672,SH=941;
+const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
+const objects={
+ bed:{name:'Bed',box:[90,430,660,400],stand:[650,820]},
+ pillow:{name:'Pillow',box:[130,335,260,160],stand:[470,760]},
+ bedside:{name:'Bedside table',box:[0,550,220,290],stand:[220,820]},
+ window:{name:'Window',box:[90,75,350,365],stand:[390,650]},
+ portrait:{name:'Family portrait',box:[475,120,230,230],stand:[650,650]},
+ desk:{name:'Writing desk',box:[590,330,420,365],stand:[900,790]},
+ shelf:{name:'Bookshelf',box:[720,155,310,185],stand:[1000,670]},
+ wardrobe:{name:'Wardrobe',box:[1020,100,365,600],stand:[1320,810]},
+ door:{name:'Bedroom door',box:[1380,65,290,680],stand:[1460,820]},
+ candle:{name:'Candle',box:[20,240,75,190],stand:[220,670]},
+ dragon:{name:'Ceramic dragon',box:[835,145,155,175],stand:[1050,680]}
+};
+const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
+const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
+const name=id=>pretty[id]||id;
+function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
+['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
+function inventory(){items.replaceChildren();if(!S.inventory.length){const e=document.createElement('span');e.className='empty';e.textContent='Your pockets are empty.';items.append(e);return}S.inventory.forEach(id=>{const b=document.createElement('button');b.className='item'+(S.selected===id?' selected':'');b.textContent=name(id);b.addEventListener('click',()=>{S.selected=S.selected===id?null:id;inventory();setVerb('Use')});items.append(b)})}
+function move(x,y,action){S.dest={x,y,action};S.walking=true}
+function addHotspots(){const layer=$('#hotspot-layer');Object.entries(objects).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);const [x,y,w,h]=o.box;b.style.left=x/SW*100+'%';b.style.top=y/SH*100+'%';b.style.width=w/SW*100+'%';b.style.height=h/SH*100+'%';b.addEventListener('click',()=>move(o.stand[0],o.stand[1],()=>interact(id)));layer.append(b)})}
+function look(id){const lines={
+ bed:'A surprisingly comfortable bed. The pillow looks a little lumpy.',
+ pillow:S.gotHairpin?'Just a pillow. It has already surrendered its secrets.':'There is something tucked underneath the pillow.',
+ bedside:'A bedside table. A candle, a book and a drawer that sticks.',
+ window:S.window?'The window is open. Cool air and the distant sound of panicked villagers drift in.':'The window overlooks the rooftops of the village. A peculiar purple cloud hangs above the chimneys.',
+ portrait:'The Thistlewick family. A long line of gifted spellcasters. Tobin is the one in the middle trying not to look disappointed.',
+ desk:S.drawer?'The desk drawer is open. A small pair of scissors lies inside.':'A sturdy writing desk. The top drawer is locked.',
+ shelf:'A few books, a candle and a ceramic dragon. The dragon looks smug. It has no reason to.',
+ wardrobe:S.wardrobe?'The wardrobe is open. Clothes, boots and a suspiciously large number of mothballs.':'A tall oak wardrobe. Its doors are shut.',
+ door:S.doorCleared?(S.doorOpen?'The door is open. Beyond it, the staircase has become a waterfall.':'The ivy has been cut away. The door should open now.'):'The bedroom door is wrapped in thick, green magical tendrils. They pulse faintly.',
+ candle:'A candle burns with a small, steady flame. Almost reassuringly normal.',
+ dragon:'A little ceramic dragon. It looks as if it knows something and is enjoying not telling you.'
+ };say(lines[id]||'Nothing particularly remarkable.') }
+function interact(id){const v=S.verb;
+if(v==='Look'){look(id);return}
+if(v==='Talk'){say(id==='dragon'?'“Any advice?” Tobin asks the ceramic dragon. It remains smugly ceramic.':id==='door'?'“Could you not?” Tobin asks the tendrils. They pulse in what might be a rude response.':'Tobin tries striking up a conversation with the '+objects[id].name.toLowerCase()+'. It has very little to say.');return}
+if(v==='Pick Up'){
+ if((id==='pillow'||id==='bed')&&!S.gotHairpin){S.gotHairpin=true;S.inventory.push('hairpin');inventory();say('Tobin lifts the pillow and finds a bent hairpin. “Aha. My years of being overlooked finally pay off.”')}
+ else if(id==='desk'&&S.drawer&&!S.gotScissors){S.gotScissors=true;S.inventory.push('scissors');inventory();say('Tobin picks up a small pair of scissors from the drawer. A little rusty, but promising.')}
+ else say('Tobin decides not to pick that up. It is either too large, too important, or possibly alive.');return
+}
+if(v==='Open'){
+ if(id==='wardrobe'){if(S.wardrobe)say('The wardrobe is already open.');else{S.wardrobe=true;say('The wardrobe creaks open. A moth flies out with the confidence of a landlord.')}return}
+ if(id==='window'){S.window=true;say('Tobin pushes the window open. A cold breeze sweeps through the room.');return}
+ if(id==='desk'){say(S.drawer?'The drawer is already open.':'The drawer is locked. The keyhole is tiny. Perhaps something thin might turn it.');return}
+ if(id==='door'){if(!S.doorCleared){say('Tobin pulls at the door. The magical tendrils hold it firmly shut.');}else if(!S.doorOpen){S.doorOpen=true;scene.classList.add('door-open');say('The door swings open. Beyond it, the staircase has become a waterfall. “Oh, come on.”')}else say('The door is already open. The waterfall continues to waterfall.');return}
+ say('Tobin gives it a try. It does not open.');return
+}
+if(v==='Close'){
+ if(id==='wardrobe'&&S.wardrobe){S.wardrobe=false;say('The wardrobe doors creak shut.');}
+ else if(id==='window'&&S.window){S.window=false;say('Tobin closes the window. The breeze subsides.');}
+ else if(id==='door'&&S.doorOpen){S.doorOpen=false;scene.classList.remove('door-open');say('Tobin closes the door. The waterfall is now someone else’s problem.');}
+ else say('There is nothing open to close.');return
+}
+if(v==='Use'){
+ if(!S.selected){say('Choose an item in your inventory first.');return}
+ if(S.selected==='hairpin'&&id==='desk'&&!S.drawer){S.drawer=true;S.inventory=S.inventory.filter(x=>x!=='hairpin');S.selected=null;inventory();say('CLICK! The hairpin turns in the lock. The desk drawer slides open. Tobin looks absurdly pleased with himself.');return}
+ if(S.selected==='scissors'&&id==='door'&&!S.doorCleared){S.doorCleared=true;S.inventory=S.inventory.filter(x=>x!=='scissors');S.selected=null;inventory();scene.classList.add('vines-cut');say('SNIP! The scissors slice through the magical tendrils. They recoil, shrivel and drop away. The door is free!');return}
+ if(S.selected==='hairpin'&&id==='wardrobe'){say('Tobin tries the hairpin in the wardrobe lock. It is not locked. It is simply stubborn.');return}
+ say('Tobin tries '+name(S.selected).toLowerCase()+' on the '+objects[id].name.toLowerCase()+'. Nothing useful happens.');return
+}
+if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the wardrobe. It is much heavier than it looks.');else if(id==='door'&&!S.doorCleared)say('The door will not budge. The tendrils tighten as Tobin pulls.');else say('Tobin gives the '+objects[id].name.toLowerCase()+' a good shove. No obvious result.');return}
+}
+addHotspots();inventory();setVerb('Look');
+const atlas=new Image();let spriteReady=false;atlas.onload=()=>{spriteReady=true;status.textContent='Click the floor to walk. Explore the room and try the commands.'};atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
+function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.24;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame+=dt/125}}
+ctx.clearRect(0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas,col*384,row*256,384,256,S.x-70,S.y-178,140,178)}requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+$('#hotspot-layer').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>660)move(Math.max(70,Math.min(1600,x)),Math.max(680,Math.min(900,y)),null)});
+setTimeout(()=>{if(!S.started){S.started=true;say('CRASH! A voice bellows from downstairs: “TOBIN! GET DOWN HERE! THE HOUSE IS DISAPPEARING!” Tobin opens one eye. “Well, that’s probably not good.”')}},700);
 })();
