@@ -22,4 +22,4 @@ The room artwork is a single image layer. Interactive hotspots are separate invi
 5. Discover the rather unfortunate state of the staircase.
 
 ## Art notes
-The initial bedroom and Tobin sprite artwork are being added as separate assets. The sprite atlas is arranged as a 4×4 grid; the engine uses its frames for character animation.
+Artwork source files have been generated and prepared locally, but still need to be committed as binary assets. Expected paths are `assets/backgrounds/tobin-bedroom.webp` and `assets/characters/tobin-sprites.webp`. The bedroom is a standalone background plate; Tobin is a separate 4×4 directional animation atlas (32×48 source frames). The game code loads these assets independently and does not redraw the room.
