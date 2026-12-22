@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const api=window.TUKDev;if(!api)return;
-const $=(tag,props={},parent)=>{const n=document.createElement(tag);Object.entries(props).forEach(([k,v])=>k==='text'?n.textContent=v:k==='html'?n.innerHTML=v:k==='style'?Object.assign(n.style,v):n.setAttribute(k,v));if(parent)parent.append(n);return n};
+const $=(tag,props={},parent)=>{const n=['svg','polygon','circle'].includes(tag)?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);Object.entries(props).forEach(([k,v])=>k==='text'?n.textContent=v:k==='html'?n.innerHTML=v:k==='style'?Object.assign(n.style,v):n.setAttribute(k,v));if(parent)parent.append(n);return n};
 const style=$('style',{},document.head);style.textContent=`
 #dev-toggle{position:fixed;right:12px;bottom:12px;z-index:30;background:#30213e;color:#f4d98d;border:2px solid #c9a66b;padding:9px 13px;font:bold 12px monospace;cursor:pointer;box-shadow:0 3px 14px #0009}
 #dev-panel{position:fixed;z-index:29;right:12px;top:12px;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 78px);overflow:auto;background:#17121f;color:#f5e4b0;border:3px ridge #b79a70;box-shadow:0 12px 35px #000c;padding:13px;font:12px monospace}
@@ -38,7 +38,7 @@ add.addEventListener('click',()=>{shapes.push({name:'New collision '+(shapes.len
 remove.addEventListener('click',()=>{if(!shapes.length)return;shapes.splice(selected,1);selected=Math.max(0,selected-1);refreshSelect()});
 undo.addEventListener('click',()=>{active()?.points.pop();draw()});
 clear.addEventListener('click',()=>{if(active())active().points=[];draw()});
-overlay.addEventListener('pointerdown',e=>{if(e.target.hasAttribute('data-point')){dragIndex=Number(e.target.getAttribute('data-point'));overlay.setPointerCapture(e.pointerId);e.preventDefault()}else if(e.target===overlay&&active()){active().points.push(coords(e));draw()}});
+overlay.addEventListener('pointerdown',e=>{if(e.target.hasAttribute('data-point')){dragIndex=Number(e.target.getAttribute('data-point'));overlay.setPointerCapture(e.pointerId);e.preventDefault()}else if((e.target===overlay||e.target.tagName.toLowerCase()==='polygon')&&active()){active().points.push(coords(e));draw()}});
 overlay.addEventListener('pointermove',e=>{if(dragIndex>=0&&active()){active().points[dragIndex]=coords(e);draw()}});
 overlay.addEventListener('pointerup',()=>{dragIndex=-1});
 generate.addEventListener('click',()=>{api.setCollisions(shapes);report.value=JSON.stringify(reportData(),null,2)});
