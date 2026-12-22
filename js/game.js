@@ -4,7 +4,7 @@ const SW=1672,SH=941,bg=$('.background');
 const roomArt={main:'backgrounds/Bedroom-Main.webp',wardrobe:'backgrounds/Bedroom-Wardrobe-Open.webp',drawer:'backgrounds/Bedroom-Drawer-Open.webp',wardrobeDrawer:'backgrounds/Bedroom-doorshut-wardrobe-open-drawer-open.webp',cut:'backgrounds/Bedroom-Vines-Slashed.webp',cutWardrobe:'backgrounds/Bedroom-Vines-Slashed-wardrobe-open.webp',cutDrawer:'backgrounds/Bedroom-Vines-Slashed-drawer-open.webp',cutBoth:'backgrounds/Bedroom-Vines-Slashed-wardrobe-open-drawer-open.webp',waterfall:['backgrounds/Bedroom-Door-Open-WaterfallA.webp','backgrounds/Bedroom-Door-Open-WaterfallB.webp','backgrounds/Bedroom-Door-Open-WaterfallC.webp']};
 const bedArt=new Image();bedArt.src='backgrounds/Bedroom-Bed.webp';
 function setRoomImage(src){if(bg.getAttribute('src')!==src)bg.setAttribute('src',src)}
-const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkSpeed:.17,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
+const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkSpeed:.17,devScale:1,devCollisions:null,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
 const objects={
  bed:{name:'Bed',box:[25,470,610,310],stand:[650,820]},
  pillow:{name:'Pillow',box:[75,500,240,115],stand:[470,760]},
@@ -19,7 +19,11 @@ const objects={
  dragon:{name:'Ceramic dragon',box:[940,135,100,130],stand:[1050,680]}
 };
 const obstacles=[[28,500,585,295],[475,545,170,185],[650,505,385,220],[1035,500,350,165],[1395,500,255,190],[745,140,300,150]];
-function blocked(x,y){return obstacles.some(([ox,oy,w,h],i)=>{const side=i===0?58:20,top=i===0?28:12;return x>ox-side&&x<ox+w+side&&y>oy-top&&y<oy+h+10})}
+function pointInPolygon(x,y,points){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
+function blocked(x,y){
+ if(Array.isArray(S.devCollisions))return S.devCollisions.some(shape=>shape.points?.length>=3&&pointInPolygon(x,y,shape.points));
+ return obstacles.some(([ox,oy,w,h],i)=>{const side=i===0?58:20,top=i===0?28:12;return x>ox-side&&x<ox+w+side&&y>oy-top&&y<oy+h+10})
+}
 const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
 const name=id=>pretty[id]||id;
@@ -98,6 +102,12 @@ if(v==='Use'){
 if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the wardrobe. It is much heavier than it looks.');else if(id==='door'&&!S.doorCleared)say('The door will not budge. The tendrils tighten as Tobin pulls.');else say('Tobin gives the '+objects[id].name.toLowerCase()+' a good shove. No obvious result.');return}
 }
 addHotspots();inventory();setVerb('Look');syncRoom();
+window.TUKDev={
+ state:S,scene,objects,SW,SH,
+ getDefaultCollisions(){return obstacles.map(([x,y,w,h],i)=>({name:['Bed','Bedside table','Writing desk','Wardrobe','Bedroom door','Bookshelf'][i]||'Object '+(i+1),points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]}))},
+ setCollisions(shapes){S.devCollisions=shapes.map(s=>({name:String(s.name||'Unnamed'),points:s.points.map(p=>[Number(p[0]),Number(p[1])])}))},
+ resetCollisions(){S.devCollisions=null}
+};
 const optionsToggle=$('#options-toggle'),optionsPanel=$('#options-panel'),speedInput=$('#walk-speed'),speedValue=$('#walk-speed-value');
 optionsToggle.addEventListener('click',()=>{const opening=optionsPanel.hidden;optionsPanel.hidden=!opening;optionsToggle.setAttribute('aria-expanded',String(opening))});
 speedInput.addEventListener('input',()=>{const multiplier=Number(speedInput.value);S.walkSpeed=.17*multiplier;speedValue.textContent=multiplier.toFixed(1)+'×'});
@@ -117,11 +127,11 @@ atlas.onload=()=>{
   const b=maxX<0?{x:0,y:0,w:384,h:256}:{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
   frameBounds.push(b);maxW=Math.max(maxW,b.w);maxH=Math.max(maxH,b.h);
  }
- spriteScale=390/maxH;
+ spriteScale=390/maxH*S.devScale;
  status.textContent='Click the floor to walk. Explore the room and try the commands.';
 };atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
 function draw(now){if(S.doorOpen){const frame=Math.floor(now/520)%roomArt.waterfall.length;setRoomImage(roomArt.waterfall[frame])}const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*S.walkSpeed;if(d<=step+1&&!blocked(S.dest.x,S.dest.y)){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{const nx=S.x+dx/d*step,ny=S.y+dy/d*step;if(!blocked(nx,ny)){S.x=nx;S.y=ny}else if(!blocked(nx,S.y)){S.x=nx}else if(!blocked(S.x,ny)){S.y=ny}else{S.walking=false;S.dest=null}S.walkFrame=S.walkClock/105}}
-ctx.clearRect(0,0,SW,SH);if(bedArt.complete&&bedArt.naturalWidth)ctx.drawImage(bedArt,0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
+ctx.clearRect(0,0,SW,SH);if(bedArt.complete&&bedArt.naturalWidth)ctx.drawImage(bedArt,0,0,SW,SH);if(spriteReady){spriteScale=390/Math.max(1,...frameBounds.map(b=>b.h))*S.devScale;let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
  const dw=b.w*spriteScale,dh=b.h*spriteScale;
  ctx.drawImage(atlas,col*384+b.x,row*256+b.y,b.w,b.h,S.x-dw/2,S.y-dh,dw,dh)}if(bedArt.complete&&bedArt.naturalWidth&&S.y<780){ctx.save();ctx.beginPath();ctx.rect(0,700,SW,SH-700);ctx.clip();ctx.drawImage(bedArt,0,0,SW,SH);ctx.restore()}requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
