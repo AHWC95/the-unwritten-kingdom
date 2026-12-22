@@ -4,7 +4,7 @@ const SW=1672,SH=941,bg=$('.background');
 const roomArt={main:'backgrounds/Bedroom-Main.webp',wardrobe:'backgrounds/Bedroom-Wardrobe-Open.webp',drawer:'backgrounds/Bedroom-Drawer-Open.webp',wardrobeDrawer:'backgrounds/Bedroom-doorshut-wardrobe-open-drawer-open.webp',cut:'backgrounds/Bedroom-Vines-Slashed.webp',cutWardrobe:'backgrounds/Bedroom-Vines-Slashed-wardrobe-open.webp',cutDrawer:'backgrounds/Bedroom-Vines-Slashed-drawer-open.webp',cutBoth:'backgrounds/Bedroom-Vines-Slashed-wardrobe-open-drawer-open.webp',waterfall:['backgrounds/Bedroom-Door-Open-WaterfallA.webp','backgrounds/Bedroom-Door-Open-WaterfallB.webp','backgrounds/Bedroom-Door-Open-WaterfallC.webp']};
 const bedArt=new Image();bedArt.src='backgrounds/Bedroom-Bed.webp';
 function setRoomImage(src){if(bg.getAttribute('src')!==src)bg.setAttribute('src',src)}
-const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
+const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkSpeed:.17,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
 const objects={
  bed:{name:'Bed',box:[25,470,610,310],stand:[650,820]},
  pillow:{name:'Pillow',box:[75,500,240,115],stand:[470,760]},
@@ -33,15 +33,15 @@ function syncRoom(){
  else image=S.wardrobe&&S.drawer?roomArt.wardrobeDrawer:S.wardrobe?roomArt.wardrobe:S.drawer?roomArt.drawer:roomArt.main;
  setRoomImage(image);
 }
-function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
-['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
+function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):v==='Walk'?'Click an empty spot to walk there.':'Choose '+v.toLowerCase()+', then click an object.'}
+['Walk','Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
 function inventory(){items.replaceChildren();if(!S.inventory.length){const e=document.createElement('span');e.className='empty';e.textContent='Your pockets are empty.';items.append(e);return}S.inventory.forEach(id=>{const b=document.createElement('button');b.className='item'+(S.selected===id?' selected':'');b.textContent=name(id);b.addEventListener('click',()=>{S.selected=S.selected===id?null:id;inventory();setVerb('Use')});items.append(b)})}
 function move(x,y,action){
  x=Math.max(45,Math.min(SW-45,x));y=Math.max(430,Math.min(SH-22,y));
  if(blocked(x,y)){let best=null,bestD=Infinity;for(let yy=Math.max(430,y-150);yy<=Math.min(SH-22,y+150);yy+=12)for(let xx=Math.max(45,x-180);xx<=Math.min(SW-45,x+180);xx+=12)if(!blocked(xx,yy)){const d=(xx-x)**2+(yy-y)**2;if(d<bestD){bestD=d;best={x:xx,y:yy}}}if(best){x=best.x;y=best.y}}
  S.dest={x,y,action};S.walking=true
 }
-function addHotspots(){const layer=$('#hotspot-layer');Object.entries(objects).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);const [x,y,w,h]=o.box;b.style.left=x/SW*100+'%';b.style.top=y/SH*100+'%';b.style.width=w/SW*100+'%';b.style.height=h/SH*100+'%';b.addEventListener('click',()=>{if(S.verb==='Look'){S.walking=false;S.dest=null;interact(id)}else move(o.stand[0],o.stand[1],()=>interact(id))});layer.append(b)})}
+function addHotspots(){const layer=$('#hotspot-layer');Object.entries(objects).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);const [x,y,w,h]=o.box;b.style.left=x/SW*100+'%';b.style.top=y/SH*100+'%';b.style.width=w/SW*100+'%';b.style.height=h/SH*100+'%';b.addEventListener('click',()=>{if(S.verb==='Walk'){move(o.stand[0],o.stand[1],null)}else if(S.verb==='Look'){S.walking=false;S.dest=null;interact(id)}else move(o.stand[0],o.stand[1],()=>interact(id))});layer.append(b)})}
 function look(id){const lines={
  bed:'A surprisingly comfortable bed. The pillow looks a little lumpy.',
  pillow:S.gotHairpin?'Just a pillow. It has already surrendered its secrets.':'There is something tucked underneath the pillow.',
@@ -116,11 +116,11 @@ atlas.onload=()=>{
  spriteScale=390/maxH;
  status.textContent='Click the floor to walk. Explore the room and try the commands.';
 };atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
-function draw(now){if(S.doorOpen){const frame=Math.floor(now/520)%roomArt.waterfall.length;setRoomImage(roomArt.waterfall[frame])}const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1&&!blocked(S.dest.x,S.dest.y)){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{const nx=S.x+dx/d*step,ny=S.y+dy/d*step;if(!blocked(nx,ny)){S.x=nx;S.y=ny}else if(!blocked(nx,S.y)){S.x=nx}else if(!blocked(S.x,ny)){S.y=ny}else{S.walking=false;S.dest=null}S.walkFrame=S.walkClock/105}}
+function draw(now){if(S.doorOpen){const frame=Math.floor(now/520)%roomArt.waterfall.length;setRoomImage(roomArt.waterfall[frame])}const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*S.walkSpeed;if(d<=step+1&&!blocked(S.dest.x,S.dest.y)){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{const nx=S.x+dx/d*step,ny=S.y+dy/d*step;if(!blocked(nx,ny)){S.x=nx;S.y=ny}else if(!blocked(nx,S.y)){S.x=nx}else if(!blocked(S.x,ny)){S.y=ny}else{S.walking=false;S.dest=null}S.walkFrame=S.walkClock/105}}
 ctx.clearRect(0,0,SW,SH);if(bedArt.complete&&bedArt.naturalWidth)ctx.drawImage(bedArt,0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
  const dw=b.w*spriteScale,dh=b.h*spriteScale;
  ctx.drawImage(atlas,col*384+b.x,row*256+b.y,b.w,b.h,S.x-dw/2,S.y-dh,dw,dh)}if(bedArt.complete&&bedArt.naturalWidth&&S.y<780){ctx.save();ctx.beginPath();ctx.rect(0,700,SW,SH-700);ctx.clip();ctx.drawImage(bedArt,0,0,SW,SH);ctx.restore()}requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
-$('#hotspot-layer').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>420)move(Math.max(70,Math.min(1600,x)),Math.max(430,Math.min(900,y)),null)});
+$('#hotspot-layer').addEventListener('click',e=>{if(e.target!==e.currentTarget||S.verb!=='Walk')return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>420)move(Math.max(70,Math.min(1600,x)),Math.max(430,Math.min(900,y)),null)});
 setTimeout(()=>{if(!S.started){S.started=true;say('CRASH! A voice bellows from downstairs: “TOBIN! GET DOWN HERE! THE HOUSE IS DISAPPEARING!” Tobin opens one eye. “Well, that’s probably not good.”')}},700);
 })();
