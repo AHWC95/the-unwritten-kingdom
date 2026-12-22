@@ -104,7 +104,7 @@ if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the war
 addHotspots();inventory();setVerb('Look');syncRoom();
 window.TUKDev={
  state:S,scene,objects,SW,SH,
- getDefaultCollisions(){return obstacles.map(([x,y,w,h],i)=>({name:['Bed','Bedside table','Writing desk','Wardrobe','Bedroom door','Bookshelf'][i]||'Object '+(i+1),points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]}))},
+ getDefaultCollisions(){return obstacles.map(([x,y,w,h],i)=>({id:['bed','bedside','desk','wardrobe','door','shelf'][i]||'object'+i,name:['Bed','Bedside table','Writing desk','Wardrobe','Bedroom door','Bookshelf'][i]||'Object '+(i+1),points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]}))},
  getDefaultHotspots(){return Object.entries(objects).map(([id,o])=>({id,name:o.name,box:[...o.box]}))},
  setHotspots(boxes){boxes.forEach(s=>{if(objects[s.id]&&Array.isArray(s.box)&&s.box.length===4){objects[s.id].box=s.box.map(Number);updateHotspot(s.id)}})},
  setCollisions(shapes){S.devCollisions=shapes.map(s=>({name:String(s.name||'Unnamed'),points:s.points.map(p=>[Number(p[0]),Number(p[1])])}))},
