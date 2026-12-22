@@ -19,7 +19,7 @@ const objects={
  dragon:{name:'Ceramic dragon',box:[940,135,100,130],stand:[1050,680]}
 };
 const obstacles=[[28,500,585,295],[475,545,170,185],[650,505,385,220],[1035,500,350,165],[1395,500,255,190],[745,140,300,150]];
-function blocked(x,y){return obstacles.some(([ox,oy,w,h])=>x>ox-15&&x<ox+w+15&&y>oy-12&&y<oy+h+8)}
+function blocked(x,y){return obstacles.some(([ox,oy,w,h],i)=>{const side=i===0?58:20,top=i===0?28:12;return x>ox-side&&x<ox+w+side&&y>oy-top&&y<oy+h+10})}
 const say=(s,who='TOBIN')=>{dialogue.textContent=s;speaker.textContent=who};
 const pretty={hairpin:'Bent hairpin',scissors:'Small scissors'};
 const name=id=>pretty[id]||id;
