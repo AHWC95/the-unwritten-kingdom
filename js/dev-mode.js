@@ -1,48 +1,60 @@
 (()=>{'use strict';
 const api=window.TUKDev;if(!api)return;
-const $=(tag,props={},parent)=>{const n=['svg','polygon','circle'].includes(tag)?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);Object.entries(props).forEach(([k,v])=>k==='text'?n.textContent=v:k==='html'?n.innerHTML=v:k==='style'?Object.assign(n.style,v):n.setAttribute(k,v));if(parent)parent.append(n);return n};
+const $=(tag,props={},parent)=>{const n=document.createElement(tag);Object.entries(props).forEach(([k,v])=>k==='text'?n.textContent=v:k==='html'?n.innerHTML=v:k==='style'?Object.assign(n.style,v):n.setAttribute(k,v));if(parent)parent.append(n);return n};
 const style=$('style',{},document.head);style.textContent=`
-#dev-toggle{position:fixed;right:12px;bottom:12px;z-index:30;background:#30213e;color:#f4d98d;border:2px solid #c9a66b;padding:9px 13px;font:bold 12px monospace;cursor:pointer;box-shadow:0 3px 14px #0009}
-#dev-panel{position:fixed;z-index:29;right:12px;top:12px;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 78px);overflow:auto;background:#17121f;color:#f5e4b0;border:3px ridge #b79a70;box-shadow:0 12px 35px #000c;padding:13px;font:12px monospace}
-#dev-panel[hidden]{display:none}#dev-panel h2{font: bold 16px Georgia;margin:0 0 12px;color:#e9c36e}#dev-panel label{display:block;margin:10px 0 5px;color:#d7c6e1}#dev-panel input,#dev-panel select,#dev-panel textarea{width:100%;background:#09070d;color:#f7e8c1;border:1px solid #927aaa;padding:7px;font:12px monospace}#dev-panel button{background:#49345e;color:#ffe6a4;border:1px solid #a98ab8;padding:7px 9px;margin:4px 3px 4px 0;font:bold 11px monospace;cursor:pointer}#dev-panel .dev-row{display:flex;gap:6px;align-items:center}#dev-panel .dev-row>*{flex:1;min-width:0}#dev-panel small{color:#bdaec6;line-height:1.5}#dev-report{height:130px;resize:vertical}
-#dev-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:20;display:block;pointer-events:none}#dev-overlay.active{pointer-events:auto;cursor:crosshair}
-#dev-panel .active-shape{outline:2px solid #e9c36e}
+body.dev-open{padding-right:292px}
+#dev-toggle{position:fixed;right:0;top:12px;z-index:31;background:#30213e;color:#f4d98d;border:2px solid #c9a66b;border-right:0;padding:9px 10px;font:bold 11px monospace;cursor:pointer;box-shadow:0 3px 14px #0009}
+#dev-panel{position:fixed;z-index:30;right:0;top:0;bottom:0;width:280px;max-width:42vw;overflow:auto;background:#17121f;color:#f5e4b0;border-left:3px ridge #b79a70;box-shadow:-8px 0 25px #0009;padding:10px;font:11px monospace}
+#dev-panel[hidden]{display:none}#dev-panel h2{font:bold 15px Georgia;margin:0 0 7px;color:#e9c36e}#dev-panel label{display:block;margin:7px 0 3px;color:#d7c6e1}#dev-panel input,#dev-panel select,#dev-panel textarea{max-width:100%;background:#09070d;color:#f7e8c1;border:1px solid #927aaa;padding:5px;font:11px monospace}#dev-panel input[type=range],#dev-panel select,#dev-panel input[type=text],#dev-panel textarea{width:100%}#dev-panel input[type=checkbox]{width:auto;accent-color:#c9a66b}#dev-panel button{background:#49345e;color:#ffe6a4;border:1px solid #a98ab8;padding:6px 7px;margin:3px 2px 3px 0;font:bold 10px monospace;cursor:pointer}#dev-panel .dev-row{display:flex;gap:4px;align-items:center}#dev-panel .dev-row>*{flex:1;min-width:0}#dev-panel small{color:#bdaec6;line-height:1.4;display:block}#dev-report{height:105px;resize:vertical}#dev-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:20;display:block;pointer-events:none}#dev-overlay.editing{pointer-events:auto;cursor:crosshair}
+#dev-panel .dev-checks{display:grid;grid-template-columns:1fr 1fr;gap:3px}#dev-panel .dev-checks label{margin:3px 0}#dev-panel .dev-divider{border-top:1px solid #594966;margin:8px 0}
+@media(max-width:700px){body.dev-open{padding-right:0;padding-top:0}#dev-panel{top:0;bottom:auto;width:245px;max-width:72vw;max-height:72vh;border-bottom:3px ridge #b79a70}#dev-toggle{top:auto;bottom:8px}}
 `;
-const toggle=$('button',{id:'dev-toggle',text:'⚒ DEVELOPER MODE'},document.body);
-const panel=$('section',{id:'dev-panel',hidden:'', 'aria-label':'Developer mode'},document.body);
-panel.innerHTML='<h2>⚒ ROOM DEVELOPER</h2><small>Edits are a live preview. Generate a report and send it to ChatGPT to make them permanent in the game.</small>';
-const scaleLabel=$('label',{text:"Tobin's scale"},panel),scale=$('input',{type:'range',min:'0.4',max:'1.6',step:'0.01',value:'1'},panel),scaleOut=$('small',{text:'100%'},panel);
+const toggle=$('button',{id:'dev-toggle',text:'⚒ DEV'},document.body);
+const panel=$('section',{id:'dev-panel',hidden:'','aria-label':'Developer mode'},document.body);
+panel.innerHTML='<h2>⚒ ROOM DEVELOPER</h2><small>Walk boundaries stop Tobin moving. Click boxes are the invisible object targets. Edit either independently.</small>';
+$('label',{text:"Tobin's scale"},panel);const scale=$('input',{type:'range',min:'0.4',max:'1.6',step:'0.01',value:'1'},panel),scaleOut=$('small',{text:'100%'},panel);
 scale.addEventListener('input',()=>{api.state.devScale=Number(scale.value);scaleOut.textContent=Math.round(api.state.devScale*100)+'%'});
-$('label',{text:'Collision shapes'},panel);
-const shapeSelect=$('select',{},panel);
-const row=$('div',{class:'dev-row'},panel);
-const add=$('button',{text:'+ Add shape'},row),remove=$('button',{text:'Delete shape'},row);
-const nameLabel=$('label',{text:'Selected shape name'},panel),shapeName=$('input',{type:'text',value:''},panel);
-const hints=$('small',{text:'Click the scene to add points. Drag a point to move it. Add at least 3 points to create a solid collision boundary.'},panel);
-const actions=$('div',{class:'dev-row'},panel);
-const undo=$('button',{text:'Undo point'},actions),clear=$('button',{text:'Clear points'},actions);
-const reportLabel=$('label',{text:'Copy-and-paste developer report'},panel),report=$('textarea',{id:'dev-report',readonly:'readonly',placeholder:'Choose Generate report…'},panel);
-const foot=$('div',{},panel),generate=$('button',{text:'Generate report'},foot),copy=$('button',{text:'Copy report'},foot),reset=$('button',{text:'Reset preview'},foot);
-const overlay=$('canvas',{id:'dev-overlay',width:String(api.SW),height:String(api.SH)},api.scene);const drawCtx=overlay.getContext('2d');
-let shapes=api.getDefaultCollisions(),selected=0,dragIndex=-1,enabled=false;
-const active=()=>shapes[selected];
-function refreshSelect(){shapeSelect.replaceChildren();shapes.forEach((s,i)=>{const o=$('option',{value:String(i),text:s.name},shapeSelect);o.selected=i===selected});shapeName.value=active()?.name||'';draw()}
-function draw(){drawCtx.clearRect(0,0,api.SW,api.SH);shapes.forEach((s,i)=>{if(s.points.length>=3){drawCtx.beginPath();s.points.forEach((p,j)=>j?drawCtx.lineTo(p[0],p[1]):drawCtx.moveTo(p[0],p[1]));drawCtx.closePath();drawCtx.fillStyle=i===selected?'rgba(215,166,255,.34)':'rgba(154,138,178,.13)';drawCtx.strokeStyle=i===selected?'#ffe08a':'#9a8ab2';drawCtx.lineWidth=3;drawCtx.fill();drawCtx.stroke()}if(i===selected)s.points.forEach(p=>{drawCtx.beginPath();drawCtx.arc(p[0],p[1],9,0,Math.PI*2);drawCtx.fillStyle='#fff0a8';drawCtx.strokeStyle='#34203f';drawCtx.lineWidth=2;drawCtx.fill();drawCtx.stroke()})})}
+$('div',{class:'dev-divider'},panel);
+$('label',{text:'Visible layers'},panel);const checks=$('div',{class:'dev-checks'},panel);
+const showCollision=$('input',{type:'checkbox',checked:'checked'},checks);$('label',{text:'Walk boundaries'},checks).prepend(showCollision);
+const showHotspots=$('input',{type:'checkbox',checked:'checked'},checks);$('label',{text:'Click boxes'},checks).prepend(showHotspots);
+const edit=$('button',{text:'Enable geometry editing'},panel);
+$('label',{text:'Editing layer'},panel);const layer=$('select',{},panel);
+[['collision','Walk boundaries'],['hotspots','Click boxes']].forEach(([v,t])=>$('option',{value:v,text:t},layer));
+$('label',{text:'Selected shape / object'},panel);const target=$('select',{},panel);
+const shapeName=$('input',{type:'text',value:''},panel);
+const hint=$('small',{text:'Turn editing on to change geometry. Walk boundary: click to add points; drag points to adjust. Click box: drag inside to move, or drag a corner to resize.'},panel);
+const row=$('div',{class:'dev-row'},panel),add=$('button',{text:'+ Add boundary'},row),remove=$('button',{text:'Delete'},row),undo=$('button',{text:'Undo point'},row);
+$('div',{class:'dev-divider'},panel);$('label',{text:'Developer report'},panel);const report=$('textarea',{id:'dev-report',readonly:'readonly',placeholder:'Generate a report to copy…'},panel);
+const foot=$('div',{class:'dev-row'},panel),generate=$('button',{text:'Generate report'},foot),copy=$('button',{text:'Copy'},foot),reset=$('button',{text:'Reset preview'},foot);
+const overlay=$('canvas',{id:'dev-overlay',width:String(api.SW),height:String(api.SH)},api.scene),ctx=overlay.getContext('2d');
+let collisions=api.getDefaultCollisions(),hotspots=api.getDefaultHotspots(),selected=0,enabled=false,editing=false,drag=null;
+const currentLayer=()=>layer.value==='collision'?collisions:hotspots;
+const current=()=>currentLayer()[selected];
+function refresh(){target.replaceChildren();currentLayer().forEach((s,i)=>{const label=layer.value==='collision'?s.name:s.name+' (click box)';const o=$('option',{value:String(i),text:label},target);o.selected=i===selected});shapeName.value=current()?(layer.value==='collision'?current().name:current().name):'';add.textContent=layer.value==='collision'?'+ Add boundary':'+ Add click box';undo.hidden=layer.value!=='collision';draw()}
+function syncEdit(){overlay.classList.toggle('editing',enabled&&editing);edit.textContent=editing?'Finish editing':'Enable geometry editing';draw()}
+function draw(){ctx.clearRect(0,0,api.SW,api.SH);
+ if(showCollision.checked)collisions.forEach((s,i)=>{if(s.points.length<3)return;ctx.beginPath();s.points.forEach((p,j)=>j?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='rgba(255,110,100,.13)';ctx.strokeStyle=i===selected&&layer.value==='collision'?'#ffe08a':'#ff8d83';ctx.lineWidth=3;ctx.fill();ctx.stroke();if(i===selected&&layer.value==='collision')s.points.forEach(p=>point(p,'#fff0a8'))});
+ if(showHotspots.checked)hotspots.forEach((s,i)=>{const [x,y,w,h]=s.box;ctx.fillStyle='rgba(80,210,255,.10)';ctx.strokeStyle=i===selected&&layer.value==='hotspots'?'#fff08a':'#65d9f4';ctx.lineWidth=3;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);if(i===selected&&layer.value==='hotspots'){[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].forEach(p=>point(p,'#fff0a8'));ctx.fillStyle='#fff';ctx.font='18px monospace';ctx.fillText(s.name,x+4,Math.max(18,y-5))}});
+}
+function point(p,color){ctx.beginPath();ctx.arc(p[0],p[1],9,0,Math.PI*2);ctx.fillStyle=color;ctx.strokeStyle='#34203f';ctx.lineWidth=2;ctx.fill();ctx.stroke()}
 function coords(e){const r=api.scene.getBoundingClientRect();return [Math.max(0,Math.min(api.SW,(e.clientX-r.left)/r.width*api.SW)),Math.max(0,Math.min(api.SH,(e.clientY-r.top)/r.height*api.SH))]}
-function reportData(){return {reportType:'unwritten-kingdom-dev-report',version:1,scene:'bedroom',coordinateSpace:{width:api.SW,height:api.SH},character:{name:'Tobin',scale:api.state.devScale,walkingSpeedMultiplier:api.state.walkSpeed/.17},collisions:shapes.map(s=>({name:s.name,type:'polygon',points:s.points.map(p=>p.map(v=>Math.round(v*10)/10))})),depthZones:[]}}
-toggle.addEventListener('click',()=>{enabled=!enabled;panel.hidden=!enabled;overlay.classList.toggle('active',enabled);toggle.textContent=enabled?'✕ CLOSE DEVELOPER MODE':'⚒ DEVELOPER MODE';if(enabled)refreshSelect()});
+function reportData(){return {reportType:'unwritten-kingdom-dev-report',version:2,scene:'bedroom',coordinateSpace:{width:api.SW,height:api.SH},character:{name:'Tobin',scale:api.state.devScale,walkingSpeedMultiplier:api.state.walkSpeed/.17},walkBoundaries:collisions.map(s=>({name:s.name,type:'polygon',points:s.points.map(p=>p.map(v=>Math.round(v*10)/10))})),clickBoxes:hotspots.map(s=>({id:s.id,name:s.name,type:'rectangle',box:s.box.map(v=>Math.round(v*10)/10)})),depthZones:[]}}
+toggle.addEventListener('click',()=>{enabled=!enabled;panel.hidden=!enabled;document.body.classList.toggle('dev-open',enabled);toggle.textContent=enabled?'✕ CLOSE':'⚒ DEV';syncEdit();if(enabled)refresh()});
+edit.addEventListener('click',()=>{editing=!editing;syncEdit()});
 document.addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();toggle.click()}});
-shapeSelect.addEventListener('change',()=>{selected=Number(shapeSelect.value);refreshSelect()});
-shapeName.addEventListener('input',()=>{if(active()){active().name=shapeName.value;const opt=shapeSelect.options[selected];if(opt)opt.textContent=shapeName.value}});
-add.addEventListener('click',()=>{shapes.push({name:'New collision '+(shapes.length+1),points:[]});selected=shapes.length-1;refreshSelect()});
-remove.addEventListener('click',()=>{if(!shapes.length)return;shapes.splice(selected,1);selected=Math.max(0,selected-1);refreshSelect()});
-undo.addEventListener('click',()=>{active()?.points.pop();draw()});
-clear.addEventListener('click',()=>{if(active())active().points=[];draw()});
-overlay.addEventListener('pointerdown',e=>{if(!enabled||!active())return;const p=coords(e);let nearest=-1,best=15;active().points.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best){best=d;nearest=i}});if(nearest>=0){dragIndex=nearest;overlay.setPointerCapture(e.pointerId);e.preventDefault()}else{active().points.push(p);draw()}});
-overlay.addEventListener('pointermove',e=>{if(dragIndex>=0&&active()){active().points[dragIndex]=coords(e);draw()}});
-overlay.addEventListener('pointerup',()=>{dragIndex=-1});
-generate.addEventListener('click',()=>{api.setCollisions(shapes);report.value=JSON.stringify(reportData(),null,2)});
-copy.addEventListener('click',async()=>{if(!report.value)report.value=JSON.stringify(reportData(),null,2);try{await navigator.clipboard.writeText(report.value);copy.textContent='Copied!';setTimeout(()=>copy.textContent='Copy report',1200)}catch{report.focus();report.select()}});
-reset.addEventListener('click',()=>{shapes=api.getDefaultCollisions();selected=0;api.state.devScale=1;scale.value='1';scaleOut.textContent='100%';api.resetCollisions();report.value='';refreshSelect()});
-refreshSelect();
+layer.addEventListener('change',()=>{selected=0;refresh()});
+target.addEventListener('change',()=>{selected=Number(target.value);refresh()});
+shapeName.addEventListener('input',()=>{if(current()){current().name=shapeName.value;const opt=target.options[selected];if(opt)opt.textContent=layer.value==='collision'?shapeName.value:shapeName.value+' (click box)'}});
+[showCollision,showHotspots].forEach(x=>x.addEventListener('change',draw));
+add.addEventListener('click',()=>{if(layer.value==='collision')collisions.push({name:'New boundary '+(collisions.length+1),points:[]});else hotspots.push({id:'',name:'New click box '+(hotspots.length+1),box:[700,400,100,100]});selected=currentLayer().length-1;refresh()});
+remove.addEventListener('click',()=>{if(!currentLayer().length)return;currentLayer().splice(selected,1);selected=Math.max(0,selected-1);refresh()});
+undo.addEventListener('click',()=>{if(layer.value==='collision'&&current())current().points.pop();draw()});
+overlay.addEventListener('pointerdown',e=>{if(!enabled||!editing||!current())return;const p=coords(e);if(layer.value==='collision'){let nearest=-1,best=15;current().points.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best){best=d;nearest=i}});if(nearest>=0)drag={type:'point',index:nearest};else{current().points.push(p);draw();return}}else{const [x,y,w,h]=current().box,corners=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];let nearest=-1,best=18;corners.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best){best=d;nearest=i}});if(nearest>=0)drag={type:'corner',index:nearest,start:p,box:[...current().box]};else if(p[0]>=x&&p[0]<=x+w&&p[1]>=y&&p[1]<=y+h)drag={type:'move',start:p,box:[...current().box]};else return}overlay.setPointerCapture(e.pointerId);e.preventDefault()});
+overlay.addEventListener('pointermove',e=>{if(!drag||!current())return;const p=coords(e);if(drag.type==='point')current().points[drag.index]=p;else if(drag.type==='move'){const [x,y,w,h]=drag.box;current().box=[x+p[0]-drag.start[0],y+p[1]-drag.start[1],w,h]}else{let [x,y,w,h]=drag.box;if(drag.index===0){w+=x-p[0];h+=y-p[1];x=p[0];y=p[1]}if(drag.index===1){w=p[0]-x;h+=y-p[1];y=p[1]}if(drag.index===2){w=p[0]-x;h=p[1]-y}if(drag.index===3){w+=x-p[0];x=p[0];h=p[1]-y}current().box=[x,y,Math.max(8,w),Math.max(8,h)]}draw()});
+overlay.addEventListener('pointerup',()=>{drag=null});
+generate.addEventListener('click',()=>{api.setCollisions(collisions);api.setHotspots(hotspots.filter(s=>s.id));report.value=JSON.stringify(reportData(),null,2)});
+copy.addEventListener('click',async()=>{if(!report.value)report.value=JSON.stringify(reportData(),null,2);try{await navigator.clipboard.writeText(report.value);copy.textContent='Copied!';setTimeout(()=>copy.textContent='Copy',1200)}catch{report.focus();report.select()}});
+reset.addEventListener('click',()=>{collisions=api.getDefaultCollisions();hotspots=api.getDefaultHotspots();selected=0;api.state.devScale=1;scale.value='1';scaleOut.textContent='100%';api.resetCollisions();api.setHotspots(api.getDefaultHotspots());report.value='';refresh()});
+refresh();
 })();
