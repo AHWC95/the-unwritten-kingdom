@@ -98,6 +98,10 @@ if(v==='Use'){
 if(v==='Push'||v==='Pull'){if(id==='wardrobe')say('Tobin strains against the wardrobe. It is much heavier than it looks.');else if(id==='door'&&!S.doorCleared)say('The door will not budge. The tendrils tighten as Tobin pulls.');else say('Tobin gives the '+objects[id].name.toLowerCase()+' a good shove. No obvious result.');return}
 }
 addHotspots();inventory();setVerb('Look');syncRoom();
+const optionsToggle=$('#options-toggle'),optionsPanel=$('#options-panel'),speedInput=$('#walk-speed'),speedValue=$('#walk-speed-value');
+optionsToggle.addEventListener('click',()=>{const opening=optionsPanel.hidden;optionsPanel.hidden=!opening;optionsToggle.setAttribute('aria-expanded',String(opening))});
+speedInput.addEventListener('input',()=>{const multiplier=Number(speedInput.value);S.walkSpeed=.17*multiplier;speedValue.textContent=multiplier.toFixed(1)+'×'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!optionsPanel.hidden){optionsPanel.hidden=true;optionsToggle.setAttribute('aria-expanded','false')}});
 const atlas=new Image();let spriteReady=false,frameBounds=[],spriteScale=1;
 atlas.onload=()=>{
  spriteReady=true;
