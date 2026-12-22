@@ -72,6 +72,7 @@ if(v==='Open'){
 }
 if(v==='Close'){
  if(id==='wardrobe'&&S.wardrobe){S.wardrobe=false;syncRoom();say('The wardrobe doors creak shut.');}
+ else if(id==='desk'&&S.drawer){S.drawer=false;syncRoom();say('Tobin pushes the desk drawer shut. The little lock clicks back into place.');}
  else if(id==='window'&&S.window){S.window=false;syncRoom();say('Tobin closes the window. The breeze subsides.');}
  else if(id==='door'&&S.doorOpen){S.doorOpen=false;syncRoom();say('Tobin closes the door. The waterfall is now someone else’s problem.');}
  else say('There is nothing open to close.');return
