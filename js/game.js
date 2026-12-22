@@ -64,10 +64,21 @@ if(v==='Pick Up'){
  else say('Tobin decides not to pick that up. It is either too large, too important, or possibly alive.');return
 }
 if(v==='Open'){
- if(id==='wardrobe'){if(S.wardrobe)say('The wardrobe is already open.');else{S.wardrobe=true;syncRoom();say('The wardrobe creaks open. A moth flies out with the confidence of a landlord.')}return}
+ if(id==='wardrobe'){
+  if(S.doorOpen){say('Tobin gives the wardrobe a tug. “Nope. Not while the bedroom door is open. I have quite enough problems with one mysterious opening at a time.”');}
+  else if(S.wardrobe)say('The wardrobe is already open.');
+  else{S.wardrobe=true;syncRoom();say('The wardrobe creaks open. A moth flies out with the confidence of a landlord.')}
+  return
+ }
  if(id==='window'){S.window=true;syncRoom();say('Tobin pushes the window open. A cold breeze sweeps through the room.');return}
  if(id==='desk'){say(S.drawer?'The drawer is already open.':'The drawer is locked. The keyhole is tiny. Perhaps something thin might turn it.');return}
- if(id==='door'){if(!S.doorCleared){say('Tobin pulls at the door. The magical tendrils hold it firmly shut.');}else if(!S.doorOpen){S.doorOpen=true;syncRoom();say('The door swings open. Beyond it, the staircase has become a waterfall. “Oh, come on.”')}else say('The door is already open. The waterfall continues to waterfall.');return}
+ if(id==='door'){if(!S.doorCleared){say('Tobin pulls at the door. The magical tendrils hold it firmly shut.');}else if(!S.doorOpen){
+  const wardrobeWasOpen=S.wardrobe;
+  S.wardrobe=false;
+  S.doorOpen=true;
+  syncRoom();
+  say((wardrobeWasOpen?'Tobin quickly shuts the wardrobe. “One problem at a time.” ':'')+'The bedroom door swings open. Beyond it, the staircase has become a waterfall. “Oh, come on.”')
+ }else say('The door is already open. The waterfall continues to waterfall.');return}
  say('Tobin gives it a try. It does not open.');return
 }
 if(v==='Close'){
@@ -106,7 +117,7 @@ atlas.onload=()=>{
  status.textContent='Click the floor to walk. Explore the room and try the commands.';
 };atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
 function draw(now){if(S.doorOpen){const frame=Math.floor(now/520)%roomArt.waterfall.length;setRoomImage(roomArt.waterfall[frame])}const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1&&!blocked(S.dest.x,S.dest.y)){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{const nx=S.x+dx/d*step,ny=S.y+dy/d*step;if(!blocked(nx,ny)){S.x=nx;S.y=ny}else if(!blocked(nx,S.y)){S.x=nx}else if(!blocked(S.x,ny)){S.y=ny}else{S.walking=false;S.dest=null}S.walkFrame=S.walkClock/105}}
-ctx.clearRect(0,0,SW,SH);const bedInFront=S.y<650;if(bedArt.complete&&bedArt.naturalWidth&&!bedInFront)ctx.drawImage(bedArt,0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
+ctx.clearRect(0,0,SW,SH);const bedInFront=S.y<780;if(bedArt.complete&&bedArt.naturalWidth&&!bedInFront)ctx.drawImage(bedArt,0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
  const dw=b.w*spriteScale,dh=b.h*spriteScale;
  ctx.drawImage(atlas,col*384+b.x,row*256+b.y,b.w,b.h,S.x-dw/2,S.y-dh,dw,dh)}if(bedArt.complete&&bedArt.naturalWidth&&bedInFront)ctx.drawImage(bedArt,0,0,SW,SH);requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
