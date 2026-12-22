@@ -126,6 +126,7 @@ atlas.onload=()=>{
   pctx.clearRect(0,0,384,256);pctx.drawImage(atlas,col*384,row*256,384,256,0,0,384,256);
   const px=pctx.getImageData(0,0,384,256).data;let minX=384,minY=256,maxX=-1,maxY=-1;
   for(let y=0;y<256;y++)for(let x=0;x<384;x++)if(px[(y*384+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+  if(row===2)maxY=Math.min(maxY,231); // Trim the stray crown pixels from the row below the right-walk frames.
   const b=maxX<0?{x:0,y:0,w:384,h:256}:{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
   frameBounds.push(b);maxW=Math.max(maxW,b.w);maxH=Math.max(maxH,b.h);
  }
