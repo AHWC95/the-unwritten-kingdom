@@ -1,6 +1,8 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),scene=$('#scene'),canvas=$('#actors'),ctx=canvas.getContext('2d'),dialogue=$('#dialogue'),speaker=$('#speaker'),verbs=$('#verbs'),items=$('#items'),tip=$('#tip'),status=$('#status');
 const SW=1672,SH=941,bg=$('.background');
+const roomArt={main:'backgrounds/Bedroom-Main.webp',wardrobe:'backgrounds/Bedroom-Wardrobe-Open.webp',drawer:'backgrounds/Bedroom-Drawer-Open.webp',waterfall:['backgrounds/Bedroom-Door-Open-WaterfallA.webp','backgrounds/Bedroom-Door-Open-WaterfallB.webp','backgrounds/Bedroom-Door-Open-WaterfallC.webp']};
+function setRoomImage(src){if(bg.getAttribute('src')!==src)bg.setAttribute('src',src)}
 const S={verb:'Look',selected:null,inventory:[],x:830,y:825,dest:null,walking:false,walkFrame:0,walkClock:0,last:0,drawer:false,wardrobe:false,window:false,doorCleared:false,doorOpen:false,gotHairpin:false,gotScissors:false,started:false};
 const objects={
  bed:{name:'Bed',box:[25,470,610,310],stand:[650,820]},
@@ -93,7 +95,7 @@ atlas.onload=()=>{
  spriteScale=390/maxH;
  status.textContent='Click the floor to walk. Explore the room and try the commands.';
 };atlas.onerror=()=>{status.textContent='Tobin sprite could not load. Check assets/characters/tobin-sprites.png.'};atlas.src='assets/characters/tobin-sprites.png';
-function draw(now){const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame=S.walkClock/105}}
+function draw(now){if(S.doorOpen){const frame=Math.floor(now/520)%roomArt.waterfall.length;setRoomImage(roomArt.waterfall[frame])}const dt=Math.min(40,now-(S.last||now));S.last=now;if(S.walking&&S.dest){S.walkClock+=dt;const dx=S.dest.x-S.x,dy=S.dest.y-S.y,d=Math.hypot(dx,dy),step=dt*.17;if(d<=step+1){S.x=S.dest.x;S.y=S.dest.y;S.walking=false;const a=S.dest.action;S.dest=null;S.walkClock=0;S.walkFrame=0;if(a)a()}else{S.x+=dx/d*step;S.y+=dy/d*step;S.walkFrame=S.walkClock/105}}
 ctx.clearRect(0,0,SW,SH);if(spriteReady){let row=0;if(S.dest){const dx=S.dest.x-S.x,dy=S.dest.y-S.y;row=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}const col=S.walking?Math.floor(S.walkFrame)%4:0;const b=frameBounds[row*4+col]||{x:0,y:0,w:384,h:256};ctx.imageSmoothingEnabled=false;
  const dw=b.w*spriteScale,dh=b.h*spriteScale;
  ctx.drawImage(atlas,col*384+b.x,row*256+b.y,b.w,b.h,S.x-dw/2,S.y-dh,dw,dh)}requestAnimationFrame(draw)}
