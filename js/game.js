@@ -23,10 +23,8 @@ const name=id=>pretty[id]||id;
 function syncRoom(){
  scene.classList.toggle('wardrobe-open',S.wardrobe);
  scene.classList.toggle('door-open',S.doorOpen);
- $('#door-state').style.display='none';
- $('#wardrobe-state').style.display=S.wardrobe?'block':'none';
- $('#drawer-state').style.display=S.drawer?'block':'none';
- $('#window-state').style.display=S.window?'block':'none';
+ const image=S.doorOpen?roomArt.waterfall[0]:S.drawer?roomArt.drawer:S.wardrobe?roomArt.wardrobe:roomArt.main;
+ setRoomImage(image);
 }
 function setVerb(v){S.verb=v;document.querySelectorAll('.verb').forEach(b=>b.classList.toggle('active',b.dataset.verb===v));tip.textContent=v==='Use'?(S.selected?'Using '+name(S.selected)+' — click an object.':'Select an inventory item first.'):'Choose '+v.toLowerCase()+', then click an object.'}
 ['Look','Talk','Open','Close','Use','Pick Up','Push','Pull'].forEach(v=>{const b=document.createElement('button');b.className='verb';b.dataset.verb=v;b.textContent=v;b.addEventListener('click',()=>setVerb(v));verbs.append(b)});
