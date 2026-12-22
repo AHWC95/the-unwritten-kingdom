@@ -45,7 +45,7 @@ function move(x,y,action){
  if(blocked(x,y)){let best=null,bestD=Infinity;for(let yy=Math.max(430,y-150);yy<=Math.min(SH-22,y+150);yy+=12)for(let xx=Math.max(45,x-180);xx<=Math.min(SW-45,x+180);xx+=12)if(!blocked(xx,yy)){const d=(xx-x)**2+(yy-y)**2;if(d<bestD){bestD=d;best={x:xx,y:yy}}}if(best){x=best.x;y=best.y}}
  S.dest={x,y,action};S.walking=true
 }
-function addHotspots(){const layer=$('#hotspot-layer');Object.entries(objects).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);const [x,y,w,h]=o.box;b.style.left=x/SW*100+'%';b.style.top=y/SH*100+'%';b.style.width=w/SW*100+'%';b.style.height=h/SH*100+'%';b.addEventListener('click',()=>{if(S.verb==='Walk'){move(o.stand[0],o.stand[1],null)}else if(S.verb==='Look'){S.walking=false;S.dest=null;interact(id)}else move(o.stand[0],o.stand[1],()=>interact(id))});layer.append(b)})}
+const hotspotButtons={};function updateHotspot(id){const o=objects[id],b=hotspotButtons[id];if(!o||!b)return;const [x,y,w,h]=o.box;b.style.left=x/SW*100+'%';b.style.top=y/SH*100+'%';b.style.width=w/SW*100+'%';b.style.height=h/SH*100+'%'}function addHotspots(){const layer=$('#hotspot-layer');Object.entries(objects).forEach(([id,o])=>{const b=document.createElement('button');b.className='hotspot';b.title=o.name;b.setAttribute('aria-label',o.name);hotspotButtons[id]=b;updateHotspot(id);b.addEventListener('click',()=>{if(S.verb==='Walk'){move(o.stand[0],o.stand[1],null)}else if(S.verb==='Look'){S.walking=false;S.dest=null;interact(id)}else move(o.stand[0],o.stand[1],()=>interact(id))});layer.append(b)})}
 function look(id){const lines={
  bed:'A surprisingly comfortable bed. The pillow looks a little lumpy.',
  pillow:S.gotHairpin?'Just a pillow. It has already surrendered its secrets.':'There is something tucked underneath the pillow.',
@@ -105,6 +105,8 @@ addHotspots();inventory();setVerb('Look');syncRoom();
 window.TUKDev={
  state:S,scene,objects,SW,SH,
  getDefaultCollisions(){return obstacles.map(([x,y,w,h],i)=>({name:['Bed','Bedside table','Writing desk','Wardrobe','Bedroom door','Bookshelf'][i]||'Object '+(i+1),points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]}))},
+ getDefaultHotspots(){return Object.entries(objects).map(([id,o])=>({id,name:o.name,box:[...o.box]}))},
+ setHotspots(boxes){boxes.forEach(s=>{if(objects[s.id]&&Array.isArray(s.box)&&s.box.length===4){objects[s.id].box=s.box.map(Number);updateHotspot(s.id)}})},
  setCollisions(shapes){S.devCollisions=shapes.map(s=>({name:String(s.name||'Unnamed'),points:s.points.map(p=>[Number(p[0]),Number(p[1])])}))},
  resetCollisions(){S.devCollisions=null}
 };
